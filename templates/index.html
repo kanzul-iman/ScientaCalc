@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ScientaCalc — Scientific Calculator</title>
+  <meta name="description" content="Professional Scientific Calculator built with Python & Flask" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@300;400;600&family=Exo+2:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+
+<body>
+  <!-- ═══ LOADING SCREEN ═══════════════════════════════════ -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="loader-ring"></div>
+      <div class="loader-text">
+        <span class="typing-text" id="typing-text"></span>
+        <span class="cursor">▮</span>
+      </div>
+      <p class="loader-sub">Initializing Python Engine...</p>
+    </div>
+  </div>
+
+  <!-- ═══ APP WRAPPER ═════════════════════════════════════ -->
+  <div id="app" class="hidden">
+
+    <!-- ── HEADER ──────────────────────────────────────── -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-icon">∑</div>
+        <div class="brand-text">
+          <span class="brand-name">ScientaCalc</span>
+          <span class="brand-tagline">Scientific Calculator</span>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <button class="nav-btn active" data-panel="calculator" title="Calculator">
+          <span class="nav-icon">⌨</span>
+          <span class="nav-label">Calc</span>
+        </button>
+        <button class="nav-btn" data-panel="history" title="History">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">History</span>
+        </button>
+        <button class="nav-btn" data-panel="converter" title="Unit Converter">
+          <span class="nav-icon">⇄</span>
+          <span class="nav-label">Convert</span>
+        </button>
+        <button class="nav-btn" data-panel="stats" title="Statistics">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Stats</span>
+        </button>
+        <button class="nav-btn" data-panel="about" title="About">
+          <span class="nav-icon">ℹ</span>
+          <span class="nav-label">About</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button id="sound-toggle" class="icon-btn" title="Toggle sound">🔊</button>
+        <button id="theme-toggle" class="icon-btn" title="Toggle theme">🌙</button>
+      </div>
+    </header>
+
+    <!-- ── MAIN CONTENT ────────────────────────────────── -->
+    <main class="app-main">
+
+      <!-- ════ CALCULATOR PANEL (single viewport, no scroll) ═══ -->
+      <section id="panel-calculator" class="panel active">
+        <div class="calc-viewport">
+          <div class="calc-shell">
+
+            <div class="calc-display">
+              <div class="display-top-row">
+                <span class="memory-indicator" id="memory-indicator">M: 0</span>
+                <button type="button" class="mode-badge" id="mode-badge" title="Toggle degrees / radians">DEG</button>
+                <button type="button" class="copy-btn" id="copy-btn" title="Copy result">⎘</button>
+              </div>
+              <div class="display-expression" id="display-expression"></div>
+              <div class="display-result" id="display-result">0</div>
+              <div class="display-preview" id="display-preview"></div>
+            </div>
+
+            <div class="sci-panel">
+              <div class="sci-row">
+                <button class="calc-btn sci-btn" data-action="func" data-val="sin(" title="sine">sin</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="cos(" title="cosine">cos</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="tan(" title="tangent">tan</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="asin(" title="arcsine">sin⁻¹</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="acos(" title="arccosine">cos⁻¹</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="atan(" title="arctangent">tan⁻¹</button>
+              </div>
+              <div class="sci-row">
+                <button class="calc-btn sci-btn" data-action="func" data-val="sqrt(" title="square root">√</button>
+                <button class="calc-btn sci-btn" data-action="cbrt" title="cube root">∛</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="log10(" title="log base 10">log</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="log(" title="natural log">ln</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="exp(" title="e to the x">eˣ</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="factorial(" title="factorial">n!</button>
+              </div>
+              <div class="sci-row">
+                <button class="calc-btn sci-btn" data-action="op" data-val="**" title="power">xʸ</button>
+                <button class="calc-btn sci-btn" data-action="op" data-val="%" title="modulo">mod</button>
+                <button class="calc-btn sci-btn" data-action="op" data-val="(" title="parentheses">( )</button>
+                <button class="calc-btn sci-btn" data-action="const" data-val="3.141592653589793" title="pi">π</button>
+                <button class="calc-btn sci-btn" data-action="const" data-val="2.718281828459045" title="euler">e</button>
+                <button class="calc-btn sci-btn" data-action="func" data-val="abs(" title="absolute value">|x|</button>
+              </div>
+            </div>
+
+            <div class="memory-row">
+              <button class="calc-btn mem-btn" data-action="mc"  title="Memory Clear">MC</button>
+              <button class="calc-btn mem-btn" data-action="mr"  title="Memory Recall">MR</button>
+              <button class="calc-btn mem-btn" data-action="m+"  title="Memory Add">M+</button>
+              <button class="calc-btn mem-btn" data-action="m-"  title="Memory Subtract">M−</button>
+            </div>
+
+            <div class="keypad">
+              <button class="calc-btn special-btn wide2" data-action="clear">AC</button>
+              <button class="calc-btn special-btn" data-action="sign">±</button>
+              <button class="calc-btn special-btn" data-action="backspace">⌫</button>
+              <button class="calc-btn op-btn" data-action="op" data-val="÷">÷</button>
+
+              <button class="calc-btn num-btn" data-action="digit" data-val="7">7</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="8">8</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="9">9</button>
+              <button class="calc-btn op-btn"  data-action="op"    data-val="×">×</button>
+
+              <button class="calc-btn num-btn" data-action="digit" data-val="4">4</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="5">5</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="6">6</button>
+              <button class="calc-btn op-btn"  data-action="op"    data-val="−">−</button>
+
+              <button class="calc-btn num-btn" data-action="digit" data-val="1">1</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="2">2</button>
+              <button class="calc-btn num-btn" data-action="digit" data-val="3">3</button>
+              <button class="calc-btn op-btn"  data-action="op"    data-val="+">+</button>
+
+              <button class="calc-btn special-btn" data-action="ans">ANS</button>
+              <button class="calc-btn num-btn"     data-action="digit" data-val="0">0</button>
+              <button class="calc-btn num-btn"     data-action="digit" data-val=".">.</button>
+              <button class="calc-btn equals-btn"  data-action="equals">=</button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ HISTORY PANEL ════════════════════════════════ -->
+      <section id="panel-history" class="panel">
+        <div class="panel-inner">
+          <div class="panel-header">
+            <h2>Calculation History</h2>
+            <button id="clear-history-btn" class="danger-btn">🗑 Clear All</button>
+          </div>
+          <div id="full-history-list" class="full-history">
+            <div class="empty-state large">
+              <span>📋</span>
+              <p>Your calculation history will appear here</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ CONVERTER PANEL ══════════════════════════════ -->
+      <section id="panel-converter" class="panel">
+        <div class="panel-inner panel-inner-glow">
+          <div class="panel-header">
+            <h2 class="gradient-text">Unit Converter</h2>
+            <p class="panel-sub">13 categories · live conversion</p>
+          </div>
+
+          <div class="converter-card">
+            <div class="conv-card-shine" aria-hidden="true"></div>
+
+            <label class="conv-section-label">Category</label>
+            <div class="conv-category-grid" id="conv-category-grid" role="tablist"></div>
+            <select id="conv-category" class="conv-select visually-hidden" aria-hidden="true" tabindex="-1"></select>
+
+            <div class="conv-flow">
+              <div class="conv-panel conv-panel-from">
+                <label for="conv-from">From</label>
+                <select id="conv-from" class="conv-select"></select>
+                <input type="number" id="conv-value" class="conv-input" value="1" placeholder="Enter value" />
+              </div>
+
+              <button type="button" class="swap-btn" id="swap-units" title="Swap units">
+                <span class="swap-icon">⇄</span>
+              </button>
+
+              <div class="conv-panel conv-panel-to">
+                <label for="conv-to">To</label>
+                <select id="conv-to" class="conv-select"></select>
+                <div class="conv-result-box" id="conv-result-box">
+                  <span id="conv-result" class="conv-result-value">—</span>
+                  <span id="conv-unit-label" class="conv-result-unit"></span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="primary-btn conv-submit-btn" id="conv-calculate-btn">
+              <span>Convert</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ STATS PANEL ══════════════════════════════════ -->
+      <section id="panel-stats" class="panel">
+        <div class="panel-inner">
+          <div class="panel-header">
+            <h2>Session Statistics</h2>
+            <button id="refresh-stats" class="ghost-btn">↻ Refresh</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">∑</div>
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">Total Calculations</div>
+            </div>
+            <div class="stat-card success">
+              <div class="stat-icon">✓</div>
+              <div class="stat-value" id="stat-success">0</div>
+              <div class="stat-label">Successful</div>
+            </div>
+            <div class="stat-card danger">
+              <div class="stat-icon">✕</div>
+              <div class="stat-value" id="stat-errors">0</div>
+              <div class="stat-label">Errors</div>
+            </div>
+            <div class="stat-card accent">
+              <div class="stat-icon">≈</div>
+              <div class="stat-value" id="stat-avg">—</div>
+              <div class="stat-label">Average Result</div>
+            </div>
+            <div class="stat-card max">
+              <div class="stat-icon">↑</div>
+              <div class="stat-value" id="stat-max">—</div>
+              <div class="stat-label">Maximum Result</div>
+            </div>
+            <div class="stat-card min">
+              <div class="stat-icon">↓</div>
+              <div class="stat-value" id="stat-min">—</div>
+              <div class="stat-label">Minimum Result</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ════ ABOUT PANEL ══════════════════════════════════ -->
+      <section id="panel-about" class="panel">
+        <div class="panel-inner about-inner">
+          <div class="about-hero">
+            <div class="about-logo">∑</div>
+            <h1 class="about-title">ScientaCalc</h1>
+            <p class="about-subtitle">A Professional Scientific Calculator</p>
+            <p class="about-desc">
+              Built as a portfolio-grade project demonstrating Core Python concepts,
+              Flask web development, and modern frontend engineering.
+            </p>
+          </div>
+
+          <!-- Tech Stack -->
+          <div class="about-section">
+            <h3>Technologies Used</h3>
+            <div class="tech-grid">
+              <div class="tech-card">
+                <span class="tech-icon">🐍</span>
+                <span class="tech-name">Python 3</span>
+                <span class="tech-desc">Core logic, math engine</span>
+              </div>
+              <div class="tech-card">
+                <span class="tech-icon">🌐</span>
+                <span class="tech-name">Flask</span>
+                <span class="tech-desc">Web framework & API</span>
+              </div>
+              <div class="tech-card">
+                <span class="tech-icon">🏗</span>
+                <span class="tech-name">HTML5</span>
+                <span class="tech-desc">Semantic structure</span>
+              </div>
+              <div class="tech-card">
+                <span class="tech-icon">🎨</span>
+                <span class="tech-name">CSS3</span>
+                <span class="tech-desc">Glassmorphism UI</span>
+              </div>
+              <div class="tech-card">
+                <span class="tech-icon">⚡</span>
+                <span class="tech-name">JavaScript</span>
+                <span class="tech-desc">Interactivity & UX</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Python Concepts -->
+          <div class="about-section">
+            <h3>Core Python Concepts Demonstrated</h3>
+            <div class="concepts-grid">
+              <span class="concept-tag">Variables & Data Types</span>
+              <span class="concept-tag">Functions</span>
+              <span class="concept-tag">Lists</span>
+              <span class="concept-tag">Dictionaries</span>
+              <span class="concept-tag">Tuples</span>
+              <span class="concept-tag">Exception Handling</span>
+              <span class="concept-tag">Conditional Logic</span>
+              <span class="concept-tag">Loops</span>
+              <span class="concept-tag">String Manipulation</span>
+              <span class="concept-tag">Operators</span>
+              <span class="concept-tag">User-Defined Functions</span>
+              <span class="concept-tag">Control Statements</span>
+            </div>
+          </div>
+
+          <!-- Math Fact -->
+          <div class="about-section">
+            <h3>Did You Know?</h3>
+            <div class="fact-bar" id="fact-bar">
+              <span class="fact-icon">💡</span>
+              <span id="fact-text">Loading math fact...</span>
+              <button type="button" id="new-fact-btn" title="New fact">↻</button>
+            </div>
+          </div>
+
+          <!-- Features -->
+          <div class="about-section">
+            <h3>Key Features</h3>
+            <div class="features-list">
+              <div class="feature-item">✓ Full scientific calculator with 20+ operations</div>
+              <div class="feature-item">✓ Session-based calculation history</div>
+              <div class="feature-item">✓ Unit converter — 13 categories (length, volume, energy, data & more)</div>
+              <div class="feature-item">✓ Memory functions (M+, M−, MR, MC)</div>
+              <div class="feature-item">✓ Dark / Light theme toggle</div>
+              <div class="feature-item">✓ Keyboard shortcut support</div>
+              <div class="feature-item">✓ Copy result to clipboard</div>
+              <div class="feature-item">✓ Session statistics dashboard</div>
+              <div class="feature-item">✓ Random math fact generator</div>
+              <div class="feature-item">✓ ANS (previous answer reuse)</div>
+              <div class="feature-item">✓ Comprehensive error handling</div>
+              <div class="feature-item">✓ Responsive mobile-first design</div>
+            </div>
+          </div>
+
+          <!-- Developer -->
+          <div class="about-section">
+            <div class="developer-card">
+              <div class="dev-avatar">KA</div>
+              <div class="dev-info">
+                <h4>Kanzul Iman Arain</h4>
+                <p>Final-Year CSE Student — MUET</p>
+                <p class="dev-dept">Department of Computer Systems Engineering</p>
+                <p class="dev-uni">Mehran University of Engineering and Technology</p>
+              </div>
+              <div class="dev-links">
+                <a href="https://github.com/kanzul-iman" target="_blank" class="dev-link-btn github-btn">
+                  <span>⎋</span> GitHub
+                </a>
+                <a href="https://www.linkedin.com/in/kanzul-iman-28108127a" target="_blank" class="dev-link-btn linkedin-btn">
+                  <span>in</span> LinkedIn
+                </a>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main><!-- /app-main -->
+
+    <!-- ── FOOTER ──────────────────────────────────────────── -->
+    <footer class="app-footer">
+      <span>ScientaCalc © 2024 — Built by <strong>Kanzul Iman Arain</strong></span>
+      <span class="footer-sep">·</span>
+      <span>Python + Flask + HTML/CSS/JS</span>
+      <span class="footer-sep">·</span>
+      <span>MUET — Computer Systems Engineering</span>
+    </footer>
+
+  </div><!-- /app -->
+
+  <!-- ── KEYBOARD SHORTCUT HINT ─────────────────────────── -->
+  <div class="kbd-hint" id="kbd-hint">
+    <strong>Keyboard shortcuts:</strong>
+    0–9 digits · + − * / operators · Enter = evaluate · Backspace = delete · Esc = clear
+    <button id="close-kbd-hint">✕</button>
+  </div>
+
+  <!-- ── TOAST NOTIFICATION ─────────────────────────────── -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Main JS -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
