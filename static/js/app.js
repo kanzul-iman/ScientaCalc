@@ -100,6 +100,7 @@ function hideLoader() {
     setTimeout(() => {
       loader.style.display = "none";
       app.classList.remove("hidden");
+      requestAnimationFrame(syncLayoutMetrics);
     }, 500);
   }
 }
@@ -535,6 +536,38 @@ function setCalcViewClass(isCalcPanel) {
   document.body.classList.toggle("calc-view", isCalcPanel);
 }
 
+/** Keep --header-h / --footer-h in sync when nav wraps or footer stacks (mobile/tablet). */
+function syncLayoutMetrics() {
+  const header = document.querySelector(".app-header");
+  const footer = document.querySelector(".app-footer");
+  if (header) {
+    document.documentElement.style.setProperty(
+      "--header-h",
+      `${Math.ceil(header.getBoundingClientRect().height)}px`
+    );
+  }
+  if (footer) {
+    document.documentElement.style.setProperty(
+      "--footer-h",
+      `${Math.ceil(footer.getBoundingClientRect().height)}px`
+    );
+  }
+}
+
+function initResponsiveLayout() {
+  syncLayoutMetrics();
+  let resizeTimer;
+  const onLayoutChange = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(syncLayoutMetrics, 120);
+  };
+  window.addEventListener("resize", onLayoutChange, { passive: true });
+  window.addEventListener("orientationchange", onLayoutChange, { passive: true });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", onLayoutChange, { passive: true });
+  }
+}
+
 function toggleAngleMode() {
   State.angleMode = State.angleMode === "deg" ? "rad" : "deg";
   const badge = document.getElementById("mode-badge");
@@ -564,6 +597,7 @@ function switchPanel(panelId) {
   if (btn)   btn.classList.add("active");
 
   setCalcViewClass(panelId === "calculator");
+  requestAnimationFrame(syncLayoutMetrics);
 
   if (panelId === "history") refreshHistory();
   if (panelId === "stats")   refreshStats();
@@ -842,6 +876,7 @@ function init() {
   loadSavedTheme();
   loadAngleMode();
   setCalcViewClass(true);
+  initResponsiveLayout();
 
   document.querySelectorAll(".nav-btn").forEach(btn => {
     btn.addEventListener("click", () => switchPanel(btn.dataset.panel));
